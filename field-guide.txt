@@ -1,0 +1,43 @@
+# Field guide · five-minute whale positioning
+
+Each row covers one observed ticker and one UTC close. Use the pair `(bucket_end_ms, symbol)` as the key. All 22 columns are shown in file order. Double denotes a 64-bit floating-point number.
+
+## Population and time
+
+Hyperliquid public perpetual account states are observed by a trigger-driven monitor. The monitored group is biased toward active positions, large-trade triggers and positions tagged for risk monitoring. Membership changes, sometimes sharply. A participant can appear in many windows and markets. These data do not enumerate every participant or every position.
+
+For a close T, visibility falls in [T − 300,000 ms, T). Visibility must be at least as late as local receipt. Assign each observation to the first strictly later five-minute boundary. Subsequent observations do not enter earlier closes. A historical archive does not establish byte delivery or execution at the close.
+
+There are two populations per row. Counts and the three trigger or flat-state measures plus the gap fraction use all contributing observations, except that the active count measures distinct participants. Position measures use the **last whole state** for each participant in the window. Later visibility wins, followed by later receipt and then later archive order. Null fields on that state stay missing. No earlier state is carried across a silent window.
+
+## Values and missingness
+
+- Gross entry exposure is the sum of absolute position size times entry price for the latest non-flat positions. Net assigns positive weight to longs and negative weight to shorts. These are entry-based weights. They do not track mark-to-market value or traded volume.
+- A ticker without any observations has no row. Within an observed row, counts remain available. Other measures are blank for fewer than three participants. Exposure measures require three positive exposures and ratios require a gross denominator above 0.000000001. Each leverage, profit-to-margin or price-distance statistic requires three usable participants for its own inputs.
+- Quantiles use linear interpolation. Calculations use unrounded values. Outputs are rounded to six decimals, except the two leverage quantiles which use four. Rolling measures may include history before the first displayed row. A partially populated rolling window is allowed. A blank is unavailable and must not be treated as a measured zero.
+- Trigger fractions count observations. Repeated triggers, membership turnover and changing market conditions can move them independently of trades. Price, raw positions, individual identifiers and trade records are excluded.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `utc_date` | string | UTC calendar date of the close. A midnight close has the following day's date. |
+| `bucket_end_ms` | int64 | UTC close in Unix milliseconds. An input visible exactly on a boundary goes to the next close. |
+| `symbol` | string | Perpetual market ticker as recorded. Preserve case and numeric prefixes. |
+| `active_whale_count` | int32 | Distinct monitored participants with at least one state observation for this ticker during the window. Includes flat states. |
+| `obs_count` | int32 | Number of contributing state records before taking the last state per participant. Repeated observations can cover the same position. |
+| `net_long_short_imbalance` | double | Net divided by gross entry exposure. Long is positive, short is negative. A value near zero means offsetting exposure in this sample. |
+| `whale_direction_breadth` | double | Number long minus number short, divided by the number with positive exposure. Each participant has equal weight. |
+| `top1_notional_concentration` | double | Largest entry exposure divided by gross exposure, from 0 to 1. |
+| `hhi_notional_concentration` | double | Sum of squared exposure shares, from 0 to 1. Three equally sized positions give 1/3. |
+| `notional_change_rate` | double | Change in gross entry exposure divided by the greater of prior gross and 1. Clipped to [−5, 5]. Requires a valid immediately preceding five-minute window. |
+| `net_flow_impulse` | double | Change in net entry exposure divided by the greater of combined gross exposure in the two windows and 1. Clipped to [−1, 1]. Requires adjacent valid windows. Changes in who is observed can move it. |
+| `leverage_p50` | double | Median positive reported leverage setting among latest states, in multiples. |
+| `leverage_p90` | double | 90th percentile of the same positive settings, in multiples. |
+| `leverage_dispersion` | double | Difference between the 90th percentile and median, divided by the greater of the median and 1. |
+| `upnl_to_margin_median` | double | Median of unrealized profit or loss divided by the greater of margin used and 1, using positive margin. Each ratio is clipped to [−10, 10]. |
+| `upnl_skewness` | double | Mean minus median of the clipped ratios, divided by their population standard deviation and clipped to [−5, 5]. Zero if the deviation is at most 0.000001. This is a spread statistic, distinct from third-moment skewness. |
+| `liq_proximity_p10` | double | 10th percentile of absolute entry-to-liquidation price distance divided by entry price. Both prices must be positive. Individual distances are capped at 10. The reference is the entry price. |
+| `high_risk_liq_share` | double | Fraction of observations bearing the high-risk monitoring trigger. This measures trigger activity only. It cannot quantify liquidations. |
+| `taker_to_maker_impulse` | double | Taker-triggered minus maker-triggered observation counts, divided by their sum. Requires at least three participants among these triggers. Range [−1, 1]. |
+| `flat_unwind_share` | double | Fraction of observations reporting a flat state. Repeated monitoring means this is unsuitable as a trade or closure count. |
+| `crowding_zscore_24h` | double | Current imbalance minus the mean of valid imbalances in the preceding 24 clock hours including this close, divided by their population standard deviation. The exact left endpoint is excluded. At least three valid closes, a valid current reading and deviation above 0.000001 are required. Clipped to [−6, 6]. |
+| `gap_ratio` | double | Fraction of observations marked by the recorder as affected by a gap. Silence produces no observation, so zero does not establish uninterrupted coverage. |

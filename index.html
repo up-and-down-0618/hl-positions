@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hyperliquid Positioning | Emberdawn Research</title>
+<meta name="description" content="Explore 179 perpetual markets across 288 five-minute closes. Compare address breadth, entry exposure and missing data. Download the free 24-hour CSV and Python example without signing up.">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="sample.js"></script>
+<script defer src="explorer.js"></script>
+</head>
+<body>
+<header><div class="wrap head">
+<a href="./" class="identity"><img src="mark.svg" width="38" height="38" alt="">Emberdawn <span>Research</span></a>
+<nav><a href="#explore">Explorer</a><a href="#data">Data &amp; fields</a><a href="#python">Python</a></nav>
+<a class="outline button small" href="#archive">Coverage study</a>
+</div></header>
+<main class="wrap">
+<section class="intro" id="explore">
+<div><div class="kicker">PERPETUALS <i></i> DEC 4–5, 2026 <i></i> UTC</div>
+<h1>Hyperliquid positioning</h1>
+<p>Compare long and short positions by address count and by exposure at entry.</p></div>
+<div class="actions"><a class="button download" href="whale_features_24h.csv" download><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Download free CSV</a><div class="note">7.05 MB · No sign-up</div></div>
+</section>
+<noscript>JavaScript powers the chart. You can still download the CSV, <a href="field-guide.txt">field guide</a> and <a href="analyze.py">Python script</a>.</noscript>
+<div class="workbench">
+<section class="panel explorer" aria-label="Five-minute market explorer">
+<div class="tools"><div class="markets" id="quick"><button aria-pressed="true">BTC</button><button aria-pressed="false">ETH</button><button aria-pressed="false">HYPE</button><button aria-pressed="false">SOL</button></div>
+<label class="picker"><span id="marketLabel">All 179 markets</span><select aria-label="Select a market" id="market"></select></label></div>
+<div id="problem" role="alert" hidden></div>
+<div class="charttop"><h2 id="marketTitle">BTC <span>/ 5 min</span></h2><time id="clock" class="mono"></time></div>
+<div class="legend"><span><i></i>Address breadth <b id="br"></b></span><span><i></i>Entry imbalance <b id="ex"></b></span></div>
+<div class="graph" id="graph"><svg id="plot" aria-hidden="true"></svg><input id="scrub" type="range" aria-label="Explore five-minute closes in UTC" min="0" max="287" value="287"></div>
+<div class="below"><span class="sampletime">04 Dec 16:00 – 05 Dec 15:55 UTC</span><span id="readout">288 closes</span></div>
+</section>
+<aside class="panel inspect" aria-label="Sample summary and archive coverage">
+<div class="kicker" id="based">BTC / 24-HOUR SAMPLE</div>
+<div class="big" id="score">233 <small>/ 288</small></div>
+<p id="explain" aria-live="polite">At 233 closes, more addresses were long while shorts held more entry exposure.</p>
+<div id="strip" aria-hidden="true"></div>
+<div class="stripkey"><span>Condition met</span><span>Missing pair</span></div>
+<dl><div><dt>Observed rows</dt><dd id="present">288 / 288</dd></div><div><dt>Missing imbalance</dt><dd id="miss">0.0%</dd></div><div><dt>Archive coverage</dt><dd id="full">100.0%</dd></div></dl>
+<a class="archiveGo button" href="#archive">Check archive coverage</a>
+</aside>
+</div>
+<p class="context">Both lines show (long − short) / (long + short). Each address has one vote in blue. Orange weights each position by size × entry price. The monitor follows a changing sample of active addresses. <a href="#method">Read the method</a></p>
+<section id="data" class="section">
+<div class="secHead"><div><div class="kicker">51,367 ROWS <i></i> 22 COLUMNS</div><h2>Inside the sample</h2></div>
+<div class="tabs"><button id="rowsTab" aria-pressed="true">Observations</button><button id="fieldsTab" aria-pressed="false">Field guide</button></div></div>
+<div class="panel tablebox"><div id="rowsWrap"><div class="tabletop"><b id="selectedMarket">BTC</b><span>Five-minute windows · UTC</span>
+<label><input id="only" type="checkbox"> Only rows with blanks</label></div>
+<div class="scroller" tabindex="0" role="region" aria-label="Sample rows, scroll sideways for all 22 fields"><table><thead id="headers"></thead><tbody id="records"></tbody></table></div>
+<div class="tablefoot"><span id="offset"></span><div><button class="outline" id="prev">Previous</button><button class="outline" id="next">Next</button></div></div></div>
+<div id="guideWrap" hidden><div class="tabletop"><strong>Field definitions</strong><span>Blanks across all 51,367 rows</span><a href="field-guide.txt" download>Download guide</a></div><div class="scroller" tabindex="0" role="region" aria-label="Column names, types and missing rates"><table class="dictionary"><thead><tr><th>Column</th><th>Type</th><th>Blank</th><th>Definition</th></tr></thead><tbody id="fields"></tbody></table></div></div>
+</div>
+<p class="context">A dash marks an unavailable value. A close with no observations has no row. Missing imbalance above counts blank and absent readings against the 288 scheduled closes. The field guide counts blanks in existing rows.</p>
+</section>
+<section id="python" class="section duo">
+<div><div class="kicker">PYTHON 3.9+ <i></i> STANDARD LIBRARY</div><h2>Reproduce the count</h2>
+<p>Save the CSV and script in the same folder. Run the command there to check both directions. Use <code>--all</code> to export a summary of all 179 markets.</p>
+<div class="downloads"><a class="button outline" href="analyze.py" download>Download analyze.py</a><a href="whale_features_24h.csv" download>Get the CSV</a></div></div>
+<div class="terminal"><div><span>Terminal</span><button id="copy">Copy command</button></div><pre id="cmd"></pre><pre id="result"></pre></div>
+</section>
+<section class="section" id="archive">
+<div class="kicker">20 NOV – 17 DEC 2026 <i></i> UTC WINDOW DATES</div>
+<div class="secHead"><h2>How does coverage change over 28 days?</h2><label class="picker wide"><span id="archlabel">BTC</span><select aria-label="Check a symbol in the archive" id="archmarket"></select></label></div>
+<div class="archiveGrid"><div>
+<p class="stats" id="coverage"></p><div class="measure"><div id="meter"></div></div><p id="increment"></p>
+<p>Across all markets, 67.73% of rows have entry imbalance. The monitor observed 7,858 of 8,064 scheduled closes. The first day is partial. Six pauses lasted longer than a minute. Some markets have sparse coverage.</p>
+</div><div class="buy"><h3>Compare like with like</h3><p>The reference counts refer to five-minute periods with observations in at least one market. Only 41 of 179 symbols have an imbalance value at 95% or more of those closes.</p><p>Compare BTC with APEX using the market selector. The public CSV covers 24 hours. The longer period contributes only summary counts here.</p><a href="coverage.csv" download>Download coverage by market</a></div></div>
+</section>
+<section id="method" class="section end"><h2>Method &amp; usage</h2>
+<details><summary>Who is in the sample?</summary><p>Our monitor captures public Hyperliquid perpetual account states. Activity, large trades and risk-monitoring triggers influence which addresses appear. Several addresses may share an owner or hedge elsewhere. We provide aggregates only, without wallet IDs, prices, fills or execution data. Trigger flags cannot establish liquidation volume.</p></details>
+<details><summary>How are closes and blanks defined?</summary><p>We assign each observation to the first five-minute boundary strictly after it became visible. We use the last whole state per address in the window. Silent windows stay empty. We suppress position metrics with fewer than three participants and apply additional input checks. Rolling metrics may use earlier history. The free sample has one monitoring pause longer than a minute. See the <a href="field-guide.txt">field guide</a> for the exact rules.</p></details>
+<details><summary>What can I use the files for?</summary><p>One person may use the files for private research for 12 months from download. Please link to this project when sharing the example. Redistribution, group display, resale, sublicensing and shared copies are excluded, subject to the platform’s terms. The data represent a fixed historical sample with no ongoing updates.</p></details>
+<details><summary>How can I check the CSV?</summary><p>The Python script checks the original file’s SHA-256 before processing. Keep the CSV unchanged.</p><code class="digest">bf2dfe9e26d918b9014d4ffb5eb09a81917a32f8c9fa9afdb5bab7a3a32f2475</code></details>
+<p class="context">Emberdawn Research is independent of Hyperliquid. Historical observations support research only. We offer no trading signals or investment advice.</p>
+</section>
+</main>
+<footer><div class="wrap"><strong>Emberdawn Research</strong><a href="https://x.com/emberkr56">@emberkr56</a><a href="mailto:embersbeforedawn@gmail.com?subject=Positioning%20sample%20feedback">Send feedback</a></div></footer>
+</body></html>

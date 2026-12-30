@@ -113,7 +113,9 @@ async function select(s){
     if(id!==req)return;
     symbol=s;rows=sample.hot[s];display();
     const url=new URL(location.href);
-    if(symbol==='BTC')url.searchParams.delete('symbol');else url.searchParams.set('symbol',symbol);
+    if(location.hostname==='htmlpreview.github.io') {
+      url.hash=symbol==='BTC'?'':'market-'+encodeURIComponent(symbol);
+    } else if(symbol==='BTC')url.searchParams.delete('symbol');else url.searchParams.set('symbol',symbol);
     if(location.protocol.startsWith('http'))history.replaceState(null,'',url);
   }catch(e){
     if(id!==req)return;
@@ -155,5 +157,26 @@ $('copy').onclick=async()=>{
 };
 new ResizeObserver(plot).observe($('graph'));
 display();
-const query=new URLSearchParams(location.search).get('symbol');
+// Preview hosts rewrite relative links to the repository origin. Use local
+// blobs for cross-origin download buttons so browsers can keep the filename.
+for (const a of document.querySelectorAll('a[download]')) {
+  const url=new URL(a.href);
+  if(url.origin===location.origin||url.hostname!=='raw.githubusercontent.com')continue;
+  a.addEventListener('click',async e=>{
+    e.preventDefault();
+    if(a.getAttribute('aria-busy')==='true')return;
+    a.setAttribute('aria-busy','true');
+    try {
+      const res=await fetch(url.href,{credentials:'omit'});
+      if(!res.ok)throw Error();
+      const file=URL.createObjectURL(await res.blob());
+      const visitor=document.createElement('a');
+      visitor.download=url.pathname.split('/').pop();visitor.href=file;
+      document.body.append(visitor);visitor.click();visitor.remove();
+      setTimeout(()=>URL.revokeObjectURL(file),30000);
+    }catch{location.assign(url.href)}
+    finally{a.removeAttribute('aria-busy')}
+  });
+}
+const query=location.hash.startsWith('#market-')?decodeURIComponent(location.hash.slice(8)):new URLSearchParams(location.search).get('symbol');
 if(query)select(markets.find(s=>s.toUpperCase()===query.toUpperCase())||'BTC');

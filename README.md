@@ -1,8 +1,8 @@
 # Hyperliquid positioning, five-minute sample
 
-**[Get the free CSV](https://github.com/up-and-down-0618/hl-positions/releases/download/sample-v1/whale_features_24h.csv)** · [Python script](https://github.com/up-and-down-0618/hl-positions/releases/download/sample-v1/analyze.py) · [Download the offline explorer and files](https://github.com/up-and-down-0618/hl-positions/releases/download/sample-v1/hyperliquid-free-24h.zip) · [Field guide](field-guide.txt) · [Coverage by market](coverage.csv)
+**[Open the interactive chart](https://htmlpreview.github.io/?https://github.com/up-and-down-0618/hl-positions/blob/main/index.html)** · [Free CSV](https://raw.githubusercontent.com/up-and-down-0618/hl-positions/main/whale_features_24h.csv) · [Python script](https://raw.githubusercontent.com/up-and-down-0618/hl-positions/main/analyze.py) · [Offline ZIP](https://raw.githubusercontent.com/up-and-down-0618/hl-positions/main/hyperliquid-free-24h.zip) · [Field guide](field-guide.txt) · [Coverage by market](coverage.csv)
 
-Explore **179 markets** over 24 hours without an account. Unzip the offline package and open `explore-offline.html` in your browser to change markets, view individual rows or inspect missing values. Python is optional.
+Explore **179 markets** over 24 hours without an account. Change markets, view individual rows or inspect missing values. If your browser displays a file as text, use Save link as. For offline access, unzip the package and open `explore-offline.html` in your browser. Python is optional.
 
 In the sampled BTC perpetual positions, **233 of 288** five-minute closes had more long than short addresses while short positions accounted for more exposure at entry. The same count was 174 for ETH, 103 for HYPE and 86 for SOL. These are overlapping observations of a changing population. The counts do not establish future price direction.
 
